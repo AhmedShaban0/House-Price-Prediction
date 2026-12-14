@@ -1,5 +1,9 @@
 # 🏠 CaliEstate AI — California House Price Prediction
 
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://project-house-price-prediction.streamlit.app)
+
+> **Live App:** https://project-house-price-prediction.streamlit.app
+
 An end-to-end Machine Learning project and production-ready **Streamlit** web application for **California House Price Prediction**, built on the classic 1990 U.S. Census California Housing dataset (`20,640` block groups). It combines **Regression**, **Classification**, and **Unsupervised Clustering** inside an architectural glassmorphism UI with Dark & Light themes.
 
 ---

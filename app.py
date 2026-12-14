@@ -1,4 +1,5 @@
 import os
+import re
 import math
 import joblib
 import sklearn
@@ -44,6 +45,13 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+
+
+def render_html(html_str: str):
+    """Strip leading indentation and blank lines so Streamlit never parses HTML/SVG as code blocks."""
+    cleaned = re.sub(r"^\s+", "", html_str, flags=re.MULTILINE)
+    cleaned = re.sub(r"\n+", "\n", cleaned).strip()
+    st.markdown(cleaned, unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
 # Constants & Presets
@@ -1050,49 +1058,73 @@ def inject_css_and_atmosphere(p: dict):
         padding-bottom: 0.35rem !important;
     }}
 
-    /* Category-colored slider tracks & glowing ring thumbs */
-    .slider-emerald [data-baseweb="slider"] div[role="slider"] {{
+    /* Global Emerald slider styling (replaces Streamlit default red) + glowing ring thumb */
+    [data-testid="stSlider"] [data-baseweb="slider"] div[role="slider"] {{
         background: {p["bg"]} !important;
         border: 3px solid #10B981 !important;
-        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22) !important;
-        width: 18px !important;
-        height: 18px !important;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.24), 0 3px 8px rgba(0, 0, 0, 0.32) !important;
+        width: 19px !important;
+        height: 19px !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
     }}
-    .slider-emerald [data-baseweb="slider"] > div > div > div:nth-child(2) {{
+    [data-testid="stSlider"] [data-baseweb="slider"] div[role="slider"]:hover {{
+        transform: scale(1.16);
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.34), 0 4px 12px rgba(0, 0, 0, 0.42) !important;
+    }}
+    [data-testid="stSlider"] [data-baseweb="slider"] > div > div {{
+        background-color: {p["pill_bg"]} !important;
+        height: 6px !important;
+        border-radius: 999px !important;
+    }}
+    [data-testid="stSlider"] [data-baseweb="slider"] > div > div > div:first-child {{
         background: linear-gradient(90deg, #059669, #10B981) !important;
+        height: 6px !important;
+        border-radius: 999px !important;
+    }}
+    [data-testid="stSlider"] [data-testid="stSliderThumbValue"] {{
+        color: {p["emerald"]} !important;
+        font-family: 'JetBrains Mono', monospace !important;
+        font-size: 0.72rem !important;
     }}
 
-    .slider-sky [data-baseweb="slider"] div[role="slider"] {{
-        background: {p["bg"]} !important;
-        border: 3px solid #0EA5E9 !important;
-        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.22) !important;
-        width: 18px !important;
-        height: 18px !important;
+    /* Category-colored slider overrides via adjacent sibling :has() */
+    div[data-testid="stElementContainer"]:has(.slider-sky) + div[data-testid="stElementContainer"] [data-baseweb="slider"] div[role="slider"],
+    div.element-container:has(.slider-sky) + div.element-container [data-baseweb="slider"] div[role="slider"] {{
+        border-color: #0EA5E9 !important;
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.24), 0 3px 8px rgba(0, 0, 0, 0.32) !important;
     }}
-    .slider-sky [data-baseweb="slider"] > div > div > div:nth-child(2) {{
+    div[data-testid="stElementContainer"]:has(.slider-sky) + div[data-testid="stElementContainer"] [data-baseweb="slider"] > div > div > div:first-child,
+    div.element-container:has(.slider-sky) + div.element-container [data-baseweb="slider"] > div > div > div:first-child {{
         background: linear-gradient(90deg, #0284C7, #38BDF8) !important;
     }}
-
-    .slider-amber [data-baseweb="slider"] div[role="slider"] {{
-        background: {p["bg"]} !important;
-        border: 3px solid #F59E0B !important;
-        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22) !important;
-        width: 18px !important;
-        height: 18px !important;
+    div[data-testid="stElementContainer"]:has(.slider-sky) + div[data-testid="stElementContainer"] [data-testid="stSliderThumbValue"] {{
+        color: #38BDF8 !important;
     }}
-    .slider-amber [data-baseweb="slider"] > div > div > div:nth-child(2) {{
+
+    div[data-testid="stElementContainer"]:has(.slider-amber) + div[data-testid="stElementContainer"] [data-baseweb="slider"] div[role="slider"],
+    div.element-container:has(.slider-amber) + div.element-container [data-baseweb="slider"] div[role="slider"] {{
+        border-color: #F59E0B !important;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.24), 0 3px 8px rgba(0, 0, 0, 0.32) !important;
+    }}
+    div[data-testid="stElementContainer"]:has(.slider-amber) + div[data-testid="stElementContainer"] [data-baseweb="slider"] > div > div > div:first-child,
+    div.element-container:has(.slider-amber) + div.element-container [data-baseweb="slider"] > div > div > div:first-child {{
         background: linear-gradient(90deg, #D97706, #F59E0B) !important;
     }}
-
-    .slider-indigo [data-baseweb="slider"] div[role="slider"] {{
-        background: {p["bg"]} !important;
-        border: 3px solid #6366F1 !important;
-        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.24) !important;
-        width: 18px !important;
-        height: 18px !important;
+    div[data-testid="stElementContainer"]:has(.slider-amber) + div[data-testid="stElementContainer"] [data-testid="stSliderThumbValue"] {{
+        color: #F59E0B !important;
     }}
-    .slider-indigo [data-baseweb="slider"] > div > div > div:nth-child(2) {{
+
+    div[data-testid="stElementContainer"]:has(.slider-indigo) + div[data-testid="stElementContainer"] [data-baseweb="slider"] div[role="slider"],
+    div.element-container:has(.slider-indigo) + div.element-container [data-baseweb="slider"] div[role="slider"] {{
+        border-color: #6366F1 !important;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.26), 0 3px 8px rgba(0, 0, 0, 0.32) !important;
+    }}
+    div[data-testid="stElementContainer"]:has(.slider-indigo) + div[data-testid="stElementContainer"] [data-baseweb="slider"] > div > div > div:first-child,
+    div.element-container:has(.slider-indigo) + div.element-container [data-baseweb="slider"] > div > div > div:first-child {{
         background: linear-gradient(90deg, #4F46E5, #818CF8) !important;
+    }}
+    div[data-testid="stElementContainer"]:has(.slider-indigo) + div[data-testid="stElementContainer"] [data-testid="stSliderThumbValue"] {{
+        color: #818CF8 !important;
     }}
 
     /* Streamlit Buttons — refined pill & CTA styling */
@@ -1258,7 +1290,7 @@ def inject_css_and_atmosphere(p: dict):
         </svg>
     </div>
     """
-    st.markdown(css, unsafe_allow_html=True)
+    render_html(css)
 
 
 # ---------------------------------------------------------------------------
@@ -1272,7 +1304,7 @@ def render_topbar(meta: dict, p: dict):
         c_brand, c_nav, c_right = st.columns([2.4, 5.2, 2.4], vertical_alignment="center")
 
         with c_brand:
-            st.markdown(
+            render_html(
                 """
                 <div class="brand-wrap">
                     <div class="brand-icon">
@@ -1287,8 +1319,7 @@ def render_topbar(meta: dict, p: dict):
                         <div class="brand-sub">California Valuation Engine</div>
                     </div>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
 
         with c_nav:
@@ -1314,7 +1345,7 @@ def render_topbar(meta: dict, p: dict):
         with c_right:
             r1, r2 = st.columns([1.35, 1.0], vertical_alignment="center")
             with r1:
-                st.markdown(
+                render_html(
                     f"""
                     <div style="display:flex; justify-content:flex-end;">
                         <span class="status-badge">
@@ -1322,8 +1353,7 @@ def render_topbar(meta: dict, p: dict):
                             GBR · R² {r2_val:.2f}
                         </span>
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
             with r2:
                 toggle_label = "☀️ Light" if is_dark else "🌙 Dark"
@@ -1331,9 +1361,8 @@ def render_topbar(meta: dict, p: dict):
                     st.session_state["theme"] = "light" if is_dark else "dark"
                     st.rerun()
 
-    st.markdown(
-        f'<div style="height:1px; background:{p["border"]}; margin: 0.45rem 0 1.15rem 0;"></div>',
-        unsafe_allow_html=True,
+    render_html(
+        f'<div style="height:1px; background:{p["border"]}; margin: 0.45rem 0 1.15rem 0;"></div>'
     )
 
 
@@ -1354,16 +1383,14 @@ def render_styled_slider(
     max_hint: str,
 ):
     current_val = float(st.session_state[state_key])
-    st.markdown(
+    render_html(
         f"""
-        <div class="slider-meta">
+        <div class="slider-meta {color_class}">
             <span class="slider-name">{label}</span>
             <span class="slider-val-pill" style="background:{pill_bg}; color:{pill_color};">{fmt_fn(current_val)}</span>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
-    st.markdown(f'<div class="{color_class}">', unsafe_allow_html=True)
     val = st.slider(
         label=label,
         min_value=min_val,
@@ -1372,15 +1399,13 @@ def render_styled_slider(
         key=state_key,
         label_visibility="collapsed",
     )
-    st.markdown("</div>", unsafe_allow_html=True)
-    st.markdown(
+    render_html(
         f"""
         <div class="slider-hints">
             <span>{min_hint}</span>
             <span>{max_hint}</span>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
     return val
 
@@ -1392,9 +1417,8 @@ def render_prediction_page(artifacts: dict, p: dict):
     meta = artifacts["metadata"]
 
     # Top Quick City Preset Pills
-    st.markdown(
-        f'<div style="font-size:0.78rem; color:{p["muted"]}; font-weight:600; margin-bottom:0.45rem;">Quick California Market Presets</div>',
-        unsafe_allow_html=True,
+    render_html(
+        f'<div style="font-size:0.78rem; color:{p["muted"]}; font-weight:600; margin-bottom:0.45rem;">Quick California Market Presets</div>'
     )
     p_cols = st.columns(len(CITY_PRESETS), gap="small")
     for idx, city in enumerate(CITY_PRESETS.keys()):
@@ -1409,20 +1433,19 @@ def render_prediction_page(artifacts: dict, p: dict):
                 apply_preset(city)
                 st.rerun()
 
-    st.markdown('<div style="height:0.65rem;"></div>', unsafe_allow_html=True)
+    render_html('<div style="height:0.65rem;"></div>')
 
     # 2-Column Layout (5 : 7 ratio)
     col_left, col_right = st.columns([5, 7], gap="large")
 
     with col_left:
-        st.markdown(
+        render_html(
             f"""
             <div class="glass-card" style="padding-bottom:0.8rem; margin-bottom:0.65rem;">
                 <div class="card-heading">Property & Location Inputs</div>
                 <div class="card-sub" style="margin-bottom:0;">Adjust census-block attributes or pick a preset above.</div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
         # Group 1: Income & Age (Emerald)
@@ -1537,7 +1560,7 @@ def render_prediction_page(artifacts: dict, p: dict):
             "-114.31° (NV/AZ)",
         )
 
-        st.markdown('<div style="height:0.35rem;"></div>', unsafe_allow_html=True)
+        render_html('<div style="height:0.35rem;"></div>')
         st.button(
             "⚡ Predict House Value",
             key="cta_predict",
@@ -1582,7 +1605,7 @@ def render_prediction_page(artifacts: dict, p: dict):
 
     with col_right:
         # Hero Valuation Card
-        st.markdown(
+        render_html(
             f"""
             <div class="hero-card">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
@@ -1614,8 +1637,7 @@ def render_prediction_page(artifacts: dict, p: dict):
                     </div>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
         # Two Side-by-Side Secondary Cards
@@ -1632,7 +1654,7 @@ def render_prediction_page(artifacts: dict, p: dict):
         p_low = tier_probs.get("Low", 0.0) * 100
 
         with sec1:
-            st.markdown(
+            render_html(
                 f"""
                 <div class="glass-card" style="height:100%;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
@@ -1667,13 +1689,12 @@ def render_prediction_page(artifacts: dict, p: dict):
                         </div>
                     </div>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
 
         c_color = CLUSTER_COLORS[cluster_id % len(CLUSTER_COLORS)]
         with sec2:
-            st.markdown(
+            render_html(
                 f"""
                 <div class="glass-card" style="height:100%;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
@@ -1692,18 +1713,16 @@ def render_prediction_page(artifacts: dict, p: dict):
                         <span class="mono" style="font-weight:700; color:{p["emerald"]};">${cluster_info["avg_value"] * 100000:,.0f}</span>
                     </div>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
 
         # Bottom 2-Column Grid inside Right Column (or full width below)
-        st.markdown('<div style="height:0.25rem;"></div>', unsafe_allow_html=True)
+        render_html('<div style="height:0.25rem;"></div>')
         b1, b2 = st.columns(2, gap="medium")
 
         with b1:
-            st.markdown(
-                '<div class="card-heading" style="margin-bottom:0.35rem;">California Spatial Pin</div>',
-                unsafe_allow_html=True,
+            render_html(
+                '<div class="card-heading" style="margin-bottom:0.35rem;">California Spatial Pin</div>'
             )
             map_fig = go.Figure()
             # Major hubs
@@ -1748,9 +1767,8 @@ def render_prediction_page(artifacts: dict, p: dict):
             st.plotly_chart(map_fig, width="stretch", config={"displayModeBar": False})
 
         with b2:
-            st.markdown(
-                '<div class="card-heading" style="margin-bottom:0.35rem;">Feature Impact vs. CA Median</div>',
-                unsafe_allow_html=True,
+            render_html(
+                '<div class="card-heading" style="margin-bottom:0.35rem;">Feature Impact vs. CA Median</div>'
             )
             impacts = res["impacts"]
             sorted_imp = sorted(impacts.items(), key=lambda x: abs(x[1]))
@@ -1802,14 +1820,13 @@ def render_benchmarks_page(artifacts: dict, p: dict):
     cms = meta["confusion_matrices"]
     abl = meta["ablation"]
 
-    st.markdown(
+    render_html(
         f"""
         <div style="margin-bottom:1.1rem;">
             <div style="font-size:1.35rem; font-weight:800; letter-spacing:-0.02em; color:{p["text"]};">Model Benchmarks & Ablation</div>
             <div style="font-size:0.84rem; color:{p["muted"]};">Leakage-free 80/20 holdout evaluation across 6 regression algorithms and 4 price-tier classifiers.</div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     # --- Section 1: Regression Comparison ---
@@ -1828,7 +1845,7 @@ def render_benchmarks_page(artifacts: dict, p: dict):
                 f'<td class="num">{row["R2 Score"]:.4f}</td>'
                 f"</tr>"
             )
-        st.markdown(
+        render_html(
             f"""
             <div class="glass-card">
                 <div class="card-heading">Regression Model Comparison</div>
@@ -1846,8 +1863,7 @@ def render_benchmarks_page(artifacts: dict, p: dict):
                     <tbody>{rows_html}</tbody>
                 </table>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
     with r_right:
@@ -1905,7 +1921,7 @@ def render_benchmarks_page(artifacts: dict, p: dict):
                 f'<td class="num">{row["F1-Score"]:.4f}</td>'
                 f"</tr>"
             )
-        st.markdown(
+        render_html(
             f"""
             <div class="glass-card">
                 <div class="card-heading">Classification Comparison (3 Price Tiers)</div>
@@ -1923,8 +1939,7 @@ def render_benchmarks_page(artifacts: dict, p: dict):
                     <tbody>{c_rows_html}</tbody>
                 </table>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
     with c_right:
@@ -1977,7 +1992,7 @@ def render_benchmarks_page(artifacts: dict, p: dict):
     ridge_drop = abl["ridge_base_r2"] - abl["ridge_no_inc_r2"]
     ridge_rmse_inc = (abl["ridge_no_inc_rmse"] - abl["ridge_base_rmse"]) * 100000
 
-    st.markdown(
+    render_html(
         f"""
         <div class="ablation-callout">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.6rem;">
@@ -1998,8 +2013,7 @@ def render_benchmarks_page(artifacts: dict, p: dict):
                 (−{gbr_drop:.4f} R², +${gbr_rmse_inc:,.0f} RMSE).
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 
@@ -2012,50 +2026,46 @@ def render_clusters_page(artifacts: dict, p: dict):
     sample = pd.DataFrame(meta["cluster_sample"])
     pca_var = meta["pca_explained_var"]
 
-    st.markdown(
+    render_html(
         f"""
         <div style="margin-bottom:1.0rem;">
             <div style="font-size:1.35rem; font-weight:800; letter-spacing:-0.02em; color:{p["text"]};">Property Market Clusters (K-Means, K = 5)</div>
             <div style="font-size:0.84rem; color:{p["muted"]};">Unsupervised segmentation on standardized income, age, rooms, occupancy, and geographic coordinates.</div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     # Top Metric Badges + Filter
     m1, m2, m3, m4 = st.columns([2.2, 2.2, 2.2, 3.4], vertical_alignment="center")
     with m1:
-        st.markdown(
+        render_html(
             f"""
             <div class="kpi-card">
                 <div class="kpi-label">Silhouette Score</div>
                 <div class="kpi-value" style="color:{p["emerald"]};">{meta["silhouette_score"]:.4f}</div>
                 <div class="kpi-note">5,000-block sample cohesion</div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
     with m2:
-        st.markdown(
+        render_html(
             f"""
             <div class="kpi-card">
                 <div class="kpi-label">Davies-Bouldin Index</div>
                 <div class="kpi-value" style="color:{p["sky"]};">{meta["davies_bouldin_index"]:.4f}</div>
                 <div class="kpi-note">Lower indicates tighter separation</div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
     with m3:
-        st.markdown(
+        render_html(
             f"""
             <div class="kpi-card">
                 <div class="kpi-label">PCA 2D Variance</div>
                 <div class="kpi-value" style="color:{p["indigo"]};">{(pca_var[0] + pca_var[1]) * 100:.1f}%</div>
                 <div class="kpi-note">PC1 {pca_var[0]*100:.1f}% · PC2 {pca_var[1]*100:.1f}%</div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
     with m4:
         filter_opts = ["All Clusters"] + [
@@ -2067,7 +2077,7 @@ def render_clusters_page(artifacts: dict, p: dict):
     if sel_filter != "All Clusters":
         selected_cid = int(sel_filter.split(" ")[1])
 
-    st.markdown('<div style="height:0.85rem;"></div>', unsafe_allow_html=True)
+    render_html('<div style="height:0.85rem;"></div>')
 
     # 5 Cluster Profile Cards
     card_cols = st.columns(5, gap="small")
@@ -2076,7 +2086,7 @@ def render_clusters_page(artifacts: dict, p: dict):
         c_col = CLUSTER_COLORS[cid % len(CLUSTER_COLORS)]
         active_cls = " cluster-card-active" if selected_cid == cid else ""
         with card_cols[idx]:
-            st.markdown(
+            render_html(
                 f"""
                 <div class="cluster-card{active_cls}">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
@@ -2096,11 +2106,10 @@ def render_clusters_page(artifacts: dict, p: dict):
                         {prof["description"]}
                     </div>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
 
-    st.markdown('<div style="height:0.95rem;"></div>', unsafe_allow_html=True)
+    render_html('<div style="height:0.95rem;"></div>')
 
     # Filtered dataset for charts
     plot_df = sample if selected_cid is None else sample[sample["Cluster"] == selected_cid]
@@ -2108,7 +2117,7 @@ def render_clusters_page(artifacts: dict, p: dict):
     # Spatial Map & 2D PCA Projection
     ch1, ch2 = st.columns(2, gap="large")
     with ch1:
-        st.markdown('<div class="card-heading">Spatial Distribution Across California</div>', unsafe_allow_html=True)
+        render_html('<div class="card-heading">Spatial Distribution Across California</div>')
         fig_geo = go.Figure()
         for cid in sorted(profiles.keys()):
             sub = plot_df[plot_df["Cluster"] == cid]
@@ -2151,7 +2160,7 @@ def render_clusters_page(artifacts: dict, p: dict):
         st.plotly_chart(fig_geo, width="stretch", config={"displayModeBar": False})
 
     with ch2:
-        st.markdown('<div class="card-heading">2D PCA Feature Space Projection</div>', unsafe_allow_html=True)
+        render_html('<div class="card-heading">2D PCA Feature Space Projection</div>')
         fig_pca = go.Figure()
         for cid in sorted(profiles.keys()):
             sub = plot_df[plot_df["Cluster"] == cid]
@@ -2208,53 +2217,49 @@ def render_eda_page(artifacts: dict, p: dict):
     eda = meta["eda"]
     corrs = meta["correlations"]
 
-    st.markdown(
+    render_html(
         f"""
         <div style="margin-bottom:1.05rem;">
             <div style="font-size:1.35rem; font-weight:800; letter-spacing:-0.02em; color:{p["text"]};">Data Explorer (EDA)</div>
             <div style="font-size:0.84rem; color:{p["muted"]};">California Housing 1990 U.S. Census block-group distributions, correlations, and outlier controls.</div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     # 3 Summary KPI Cards
     k1, k2, k3 = st.columns(3, gap="medium")
     with k1:
-        st.markdown(
+        render_html(
             f"""
             <div class="kpi-card">
                 <div class="kpi-label">Dataset Coverage</div>
                 <div class="kpi-value" style="color:{p["emerald"]};">{eda["total_blocks"]:,} Blocks</div>
                 <div class="kpi-note">Zero missing values · Zero duplicate records</div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
     with k2:
-        st.markdown(
+        render_html(
             f"""
             <div class="kpi-card">
                 <div class="kpi-label">Feature Space</div>
                 <div class="kpi-value" style="color:{p["sky"]};">8 Raw + 4 Engineered</div>
                 <div class="kpi-note">BedroomsRatio, RoomsPerPerson, DistToSF, DistToLA</div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
     with k3:
-        st.markdown(
+        render_html(
             f"""
             <div class="kpi-card">
                 <div class="kpi-label">Winsorization Guard</div>
                 <div class="kpi-value" style="color:{p["amber"]};">99th Percentile Cap</div>
                 <div class="kpi-note">Applied to AveRooms, AveBedrms, AveOccup, Population</div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
-    st.markdown('<div style="height:1.0rem;"></div>', unsafe_allow_html=True)
+    render_html('<div style="height:1.0rem;"></div>')
 
     # 2 Interactive Charts: Pearson Correlation & House Value Histogram
     e1, e2 = st.columns(2, gap="large")
